@@ -19,8 +19,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private let history = ClipboardHistory(clipboard: PasteboardClient())
     private var statusItem: NSStatusItem?
     private var panel: NSPanel?
-    private var shortcut: GlobalShortcut?
-    private var shortcutAvailable = false
     private var pollingTask: Task<Void, Never>?
     private var previousApplication: NSRunningApplication?
 
@@ -29,12 +27,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         installMenu()
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         item.button?.image = NSImage(systemSymbolName: "doc.on.clipboard", accessibilityDescription: "Copy Trail")
-        item.button?.toolTip = "Copy Trail (⌘⇧V)"
+        item.button?.toolTip = "Copy Trail"
         item.button?.target = self
         item.button?.action = #selector(togglePanel)
         statusItem = item
-        shortcut = GlobalShortcut { [weak self] in self?.togglePanel() }
-        shortcutAvailable = shortcut?.register() ?? false
         pollingTask = Task { [weak self] in
             while !Task.isCancelled {
                 do { try await Task.sleep(for: .milliseconds(750)) }
@@ -95,7 +91,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         // A fresh view resets search and keyboard focus each time the picker opens.
         panel?.contentView = NSHostingView(rootView: HistoryView(
-            history: history, shortcutAvailable: shortcutAvailable,
+            history: history,
             onCopy: { [weak self] clip in
                 guard let self, self.history.restore(clip) else { return }
                 self.dismiss()
@@ -139,7 +135,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         pollingTask?.cancel()
-        shortcut?.unregister()
         history.clear()
     }
 }

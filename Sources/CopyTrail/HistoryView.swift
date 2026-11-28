@@ -3,7 +3,6 @@ import CopyTrailCore
 
 struct HistoryView: View {
     let history: ClipboardHistory
-    let shortcutAvailable: Bool
     let onCopy: (Clip) -> Void
     let onDismiss: () -> Void
     @State private var query = ""
@@ -43,11 +42,6 @@ struct HistoryView: View {
             VStack(spacing: 0) {
                 if let message = history.message {
                     Text(message).font(.caption).foregroundStyle(.secondary)
-                        .padding(.horizontal, 16).padding(.top, 12)
-                }
-                if !shortcutAvailable {
-                    Text("⌘⇧V is unavailable. Use the menu bar icon.")
-                        .font(.caption).foregroundStyle(.secondary)
                         .padding(.horizontal, 16).padding(.top, 12)
                 }
                 if results.isEmpty {
